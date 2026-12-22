@@ -1,0 +1,34 @@
+### Santé
+{"status":"ok","service":"accounts","mode":"secured"}
+{"status":"ok","service":"payments","mode":"secured"}
+### Virement normal A001->A002 200 DH via PAYMENTS
+{"transfer_id":"f99f5281f1e145ee914c2b1dcf0bd1b3","status":"COMPLETED","from_account":"A001","to_account":"A002","amount":200.0,"currency":"DH","from_balance_after":800.0,"to_balance_after":700.0,"message":"Virement effectué avec succès."}
+### Attaque directe (attack.py)
+=== MiniBank — Simulation d'attaque (service tiers non autorisé) ===
+Cible : http://127.0.0.1:8000   |   Compte visé : A001   |   Aucun JWT envoyé
+
+[1/4] Lecture du solde de A001
+      HTTP 401  ->  solde = illisible (accès refusé)
+[2/4] Tentative : crédit de +500 DH sur A001 (sans authentification)
+[3/4] Code HTTP reçu : 401
+      Réponse : {"detail":"Authentification requise : jeton absent ou invalide."}
+[4/4] Solde de A001 après l'opération
+      HTTP 401  ->  solde = illisible (accès refusé)
+
+VERDICT : ATTAQUE BLOQUÉE — ACCOUNTS exige une identité vérifiable (Zero Trust).
+### Tests de démonstration
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python
+rootdir: /home/claude/minibank-zero-trust
+plugins: platformdirs-4.13.0, anyio-4.16.0
+collecting ... collected 7 items
+
+attack/test_unauthorized.py::test_virement_normal_reussit_dans_les_deux_versions PASSED [ 14%]
+attack/test_unauthorized.py::test_modification_directe_sans_jwt PASSED   [ 28%]
+attack/test_unauthorized.py::test_requete_avec_jwt_valide PASSED         [ 42%]
+attack/test_unauthorized.py::test_requete_avec_mauvais_role PASSED       [ 57%]
+attack/test_unauthorized.py::test_securise_signature_incorrecte PASSED   [ 71%]
+attack/test_unauthorized.py::test_securise_jeton_expire PASSED           [ 85%]
+attack/test_unauthorized.py::test_securise_aucune_route_bancaire_sans_jwt PASSED [100%]
+
+============================== 7 passed in 0.50s ===============================

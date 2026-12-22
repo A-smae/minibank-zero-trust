@@ -1,0 +1,4 @@
+# Dépendances pour exécuter les tests et les scripts en local (versions testées, Python 3.12)
+-r accounts/requirements.txt
+httpx==0.29.0
+pytest==9.2.0

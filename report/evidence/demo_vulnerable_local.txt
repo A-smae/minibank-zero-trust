@@ -1,0 +1,33 @@
+### Santé
+{"status":"ok","service":"accounts","mode":"vulnerable"}
+{"status":"ok","service":"payments","mode":"vulnerable"}
+### Virement normal A001->A002 200 DH via PAYMENTS
+{"transfer_id":"6abde68416e44b60abd1cb70581403cf","status":"COMPLETED","from_account":"A001","to_account":"A002","amount":200.0,"currency":"DH","from_balance_after":800.0,"to_balance_after":700.0,"message":"Virement effectué avec succès."}
+### Attaque directe (attack.py)
+=== MiniBank — Simulation d'attaque (service tiers non autorisé) ===
+Cible : http://127.0.0.1:8000   |   Compte visé : A001   |   Aucun JWT envoyé
+
+[1/4] Lecture du solde de A001
+      HTTP 200  ->  solde = 800.00 DH
+[2/4] Tentative : crédit de +500 DH sur A001 (sans authentification)
+[3/4] Code HTTP reçu : 200
+[4/4] Solde de A001 après l'opération
+      HTTP 200  ->  solde = 1300.00 DH
+
+VERDICT : ATTAQUE RÉUSSIE — ACCOUNTS a accepté une requête non authentifiée.
+### Tests de démonstration
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python
+rootdir: /home/claude/minibank-zero-trust
+plugins: platformdirs-4.13.0, anyio-4.16.0
+collecting ... collected 7 items
+
+attack/test_unauthorized.py::test_virement_normal_reussit_dans_les_deux_versions PASSED [ 14%]
+attack/test_unauthorized.py::test_modification_directe_sans_jwt PASSED   [ 28%]
+attack/test_unauthorized.py::test_requete_avec_jwt_valide SKIPPED (V...) [ 42%]
+attack/test_unauthorized.py::test_requete_avec_mauvais_role PASSED       [ 57%]
+attack/test_unauthorized.py::test_securise_signature_incorrecte SKIPPED  [ 71%]
+attack/test_unauthorized.py::test_securise_jeton_expire SKIPPED (San...) [ 85%]
+attack/test_unauthorized.py::test_securise_aucune_route_bancaire_sans_jwt SKIPPED [100%]
+
+========================= 3 passed, 4 skipped in 0.26s =========================

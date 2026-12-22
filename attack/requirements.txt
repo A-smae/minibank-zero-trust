@@ -1,0 +1,4 @@
+# Versions testées (Python 3.12)
+httpx==0.29.0
+PyJWT==2.7.0
+pytest==9.2.0

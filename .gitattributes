@@ -1,0 +1,5 @@
+# Fins de ligne LF pour les scripts et Dockerfiles (important sous Windows)
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.py text eol=lf
+*.yml text eol=lf

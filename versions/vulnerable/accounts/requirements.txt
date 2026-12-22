@@ -1,0 +1,4 @@
+# Versions testées (Python 3.12) — la version vulnérable n'a pas besoin de PyJWT
+fastapi==0.168.1
+uvicorn==0.57.0
+pydantic==2.14.4

@@ -1,0 +1,13 @@
+===== pytest : accounts =====
+=============================== warnings summary ===============================
+77 passed, 1 warning in 0.60s
+===== pytest : payments =====
+=============================== warnings summary ===============================
+20 passed, 1 warning in 1.40s
+===== pytest : versions/vulnerable/accounts =====
+=============================== warnings summary ===============================
+10 passed, 1 warning in 0.12s
+===== pytest : versions/vulnerable/payments =====
+=============================== warnings summary ===============================
+3 passed, 1 warning in 0.98s
+TOUS LES TESTS PASSENT

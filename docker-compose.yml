@@ -1,0 +1,68 @@
+# MiniBank — configuration par défaut = VERSION SÉCURISÉE (identique à docker-compose.secured.yml)
+#   docker compose up --build
+# Prérequis : fichier .env avec JWT_SECRET (python scripts/make_env.py)
+name: minibank-secured   # volumes/réseau distincts de la version vulnérable
+
+services:
+  accounts:
+    build: ./accounts
+    environment:
+      DATABASE_PATH: /data/accounts.db
+      JWT_SECRET: "${JWT_SECRET:?JWT_SECRET manquant - lancez python scripts/make_env.py}"
+      JWT_ISSUER: ${JWT_ISSUER:-minibank}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-accounts-service}
+    volumes:
+      - accounts-data:/data
+    ports:
+      - "127.0.0.1:8000:8000"   # accessible uniquement depuis la machine locale
+    networks: [minibank-net]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  payments:
+    build: ./payments
+    depends_on:
+      accounts:
+        condition: service_healthy
+    environment:
+      ACCOUNTS_URL: http://accounts:8000
+      PAYMENTS_DB_PATH: /data/payments.db
+      JWT_SECRET: "${JWT_SECRET:?JWT_SECRET manquant - lancez python scripts/make_env.py}"
+      JWT_ISSUER: ${JWT_ISSUER:-minibank}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-accounts-service}
+    volumes:
+      - payments-data:/data
+    ports:
+      - "127.0.0.1:8001:8001"
+    networks: [minibank-net]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  # Service tiers "compromis" : joint ACCOUNTS directement sur le réseau Docker.
+  # Aucun port publié, et il NE reçoit PAS le secret JWT.
+  attacker:
+    build: ./attack
+    depends_on:
+      accounts:
+        condition: service_healthy
+    environment:
+      TARGET_URL: http://accounts:8000
+      ACCOUNTS_URL: http://accounts:8000
+      PAYMENTS_URL: http://payments:8001
+    networks: [minibank-net]
+
+networks:
+  minibank-net:
+    driver: bridge
+
+volumes:
+  accounts-data:
+  payments-data:
