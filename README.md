@@ -55,7 +55,7 @@ Python 3.12 · FastAPI 0.168.1 · Uvicorn 0.57.0 · Pydantic 2.14.4 · PyJWT 2.7
 ## 6. Installation
 
 ```bash
-git clone <votre-depot> minibank-zero-trust     # ou décompressez le ZIP
+git clone <depot> minibank-zero-trust    
 cd minibank-zero-trust
 python -m venv .venv
 # Linux/macOS :   source .venv/bin/activate
@@ -141,7 +141,21 @@ python -m pytest attack/test_unauthorized.py -v
 | JWT valide mais mauvais rôle ou mauvaise identité de service | **403** |
 | JWT valide de PAYMENTS (rôle `payments`) | **200** |
 
+
 Dans Swagger (http://localhost:8000/docs) le bouton *Authorize* permet de coller un JWT. Démo automatisée : `./scripts/demo_after.sh`.
+
+### Générer un JWT de test
+
+En version sécurisée, ACCOUNTS refuse toute requête sans jeton (401). Pour tester à la main :
+
+```bash
+python scripts/make_token.py            # jeton du rôle payments (accepté)
+python scripts/make_token.py attacker   # mauvais rôle (refusé en 403)
+```
+
+Le script lit `JWT_SECRET` dans `.env` et affiche un JWT valable 5 minutes. Utilisez-le dans Swagger (bouton **Authorize**, sans écrire `Bearer`) ou avec l'en-tête `Authorization: Bearer <jeton>`.
+
+⚠ Outil de test : il suppose qu'on possède le secret. Ne partagez jamais `.env`.
 
 ## 11. Tests
 
@@ -185,7 +199,6 @@ minibank-zero-trust/
 │   └── secured/         # renvoie vers accounts/ et payments/ (pas de copie, voir README)
 ├── scripts/             # start/stop/reset/demo_before/demo_after (.sh), make_env.py, run_local.py, run_tests.py
 ├── docs/                # architecture, installation, attaque, sécurité, répartition des tâches
-├── report/              # rapport_zero_trust.pdf (+ build_report.py pour le régénérer)
 ├── docker-compose.yml / .secured.yml / .vulnerable.yml
 ├── .env.example  requirements-dev.txt  .gitignore  LICENSE
 ```
